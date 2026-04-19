@@ -1,9 +1,7 @@
 package com.supermarket.model;
 
-/**
- * Represents products that do not expire e.g. Sugar, Salt, Soap.
- * INHERITANCE: NonPerishable gets all fields and methods from Product.
- */
+//Represents products that do not expire e.g. Sugar, Salt, Soap.
+ //inheritance
 public class NonPerishable extends Product {
 
     public NonPerishable(String id, String name, double price, int stock) {

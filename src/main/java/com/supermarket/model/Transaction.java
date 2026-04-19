@@ -4,10 +4,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * Represents a completed sale.
- * Created after the cashier clicks "Checkout" and payment is confirmed.
- */
+
+ //Represents a completed sale.
+ // Created after the cashier clicks "Checkout" and payment is confirmed.
+
 public class Transaction {
 
     private String transactionId;
@@ -31,10 +31,7 @@ public class Transaction {
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
-    /**
-     * Generates a readable receipt as a String.
-     * This receipt text is what gets saved to the receipts file by ReceiptWriterThread.
-     */
+    //generating a reciept
     public String generateReceiptText() {
         StringBuilder sb = new StringBuilder();
         sb.append("========================================\n");
@@ -64,7 +61,6 @@ public class Transaction {
                 + "|" + total + "|" + amountPaid + "|" + change;
     }
 
-    // --- Getters ---
     public String getTransactionId() { return transactionId; }
     public double getTotal()         { return total; }
     public double getChange()        { return change; }

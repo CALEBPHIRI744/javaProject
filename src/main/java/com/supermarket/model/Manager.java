@@ -1,9 +1,7 @@
 package com.supermarket.model;
 
-/**
- * A Manager is an employee who manages inventory and views reports.
- * INHERITANCE: Gets all Employee fields and methods.
- */
+//A Manager  managing inventory and views reports.
+
 public class Manager extends Employee {
 
     public Manager(String username, String password) {

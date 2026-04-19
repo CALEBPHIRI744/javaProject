@@ -1,10 +1,6 @@
 package com.supermarket.model;
 
-/**
- * Abstract base class for all staff members.
- * ABSTRACTION: Defines common employee structure.
- * ENCAPSULATION: Fields are private with getters.
- */
+//staff members implementation
 public abstract class Employee {
 
     private String username;

@@ -1,11 +1,10 @@
 package com.supermarket.model;
 
-/**
- * Abstract base class for all products in the supermarket.
- * ABSTRACTION: We define the common structure here but force
- * each subclass to implement getCategory() in their own way.
- * ENCAPSULATION: All fields are private, accessed via getters/setters.
- */
+
+ //Abstract base class for all products in the supermarket.
+ //ABSTRACTION: We define the common structure here but force
+ //each subclass to implement getCategory() in their own way.
+ //ENCAPSULATION: All fields are private, accessed via getters/setters.
 public abstract class Product {
 
     private String id;
@@ -21,10 +20,10 @@ public abstract class Product {
         this.stock = stock;
     }
 
-    // ABSTRACTION: Every subclass MUST implement this method
+    // abstraction
     public abstract String getCategory();
 
-    // --- Getters ---
+
     public String getId()    { return id; }
     public String getName()  { return name; }
     public double getPrice() { return price; }

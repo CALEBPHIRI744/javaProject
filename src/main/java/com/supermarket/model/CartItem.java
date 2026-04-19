@@ -1,10 +1,6 @@
 package com.supermarket.model;
 
-/**
- * Represents one line in the cart.
- * e.g. "Bread x 3 = MWK 7.50"
- * It holds the product and how many the customer is buying.
- */
+//Cart items, how many a customer is buying
 public class CartItem {
 
     private Product product;

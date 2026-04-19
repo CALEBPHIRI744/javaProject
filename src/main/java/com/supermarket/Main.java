@@ -5,10 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * MAIN ENTRY POINT — This is the first class that runs.
- * It launches the JavaFX application and shows the Login screen.
- */
+// main entry page
 public class Main extends Application {
 
     @Override

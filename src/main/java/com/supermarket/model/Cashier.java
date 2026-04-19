@@ -1,9 +1,6 @@
 package com.supermarket.model;
 
-/**
- * A Cashier is an employee who processes sales at the till.
- * INHERITANCE: Gets all Employee fields and methods.
- */
+//cashier implementation
 public class Cashier extends Employee {
 
     public Cashier(String username, String password) {
