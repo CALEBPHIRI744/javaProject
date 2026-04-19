@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.supermarket.controller.InventoryController"
+            style="-fx-background-color: #1a1a2e;">
+
+    <!-- TOP: Title bar -->
+    <top>
+        <HBox style="-fx-background-color: #16213e; -fx-padding: 15;" alignment="CENTER_LEFT" spacing="20">
+            <Label text="📦 INVENTORY MANAGEMENT"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <Button text="← Back to Dashboard" onAction="#handleBack"
+                    style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                           -fx-cursor: hand; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="15" style="-fx-padding: 15;">
+
+            <!-- LEFT: Product table -->
+            <VBox spacing="10" HBox.hgrow="ALWAYS"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="All Products"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <TableView fx:id="productTable" VBox.vgrow="ALWAYS"
+                           style="-fx-background-color: #0f3460;">
+                    <columns>
+                        <TableColumn fx:id="idColumn"       text="ID"       prefWidth="70"/>
+                        <TableColumn fx:id="nameColumn"     text="Name"     prefWidth="140"/>
+                        <TableColumn fx:id="priceColumn"    text="Price"    prefWidth="90"/>
+                        <TableColumn fx:id="stockColumn"    text="Stock"    prefWidth="70"/>
+                        <TableColumn fx:id="categoryColumn" text="Category" prefWidth="120"/>
+                    </columns>
+                </TableView>
+
+                <Label fx:id="statusLabel" text=""
+                       style="-fx-text-fill: #4ecca3; -fx-font-size: 12px;"/>
+            </VBox>
+
+            <!-- RIGHT: Add / Edit / Delete form -->
+            <VBox spacing="12" prefWidth="320"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="Add / Edit Product"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <Label text="Product ID (auto for new)" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="idField" promptText="e.g. P009"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Label text="Product Name" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="nameField" promptText="e.g. Rice"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Label text="Price (MWK)" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="priceField" promptText="e.g. 5.00"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Label text="Stock Quantity" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="stockField" promptText="e.g. 100"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Label text="Category" style="-fx-text-fill: #aaaaaa;"/>
+                <ComboBox fx:id="categoryCombo" maxWidth="Infinity"
+                          style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-padding: 4; -fx-background-radius: 5;"/>
+
+                <Button text="Add New Product" onAction="#handleAdd"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #4ecca3; -fx-text-fill: #1a1a2e;
+                               -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Button text="Update Selected" onAction="#handleUpdate"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                               -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Button text="Delete Selected" onAction="#handleDelete"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #e94560; -fx-text-fill: white;
+                               -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Button text="Clear Fields" onAction="#handleClear"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #555; -fx-text-fill: white;
+                               -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Label fx:id="formMessageLabel" text="" wrapText="true"
+                       style="-fx-text-fill: #ff6b6b; -fx-font-size: 12px;"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

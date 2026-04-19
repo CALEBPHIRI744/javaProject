@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.supermarket.controller.POSController"
+            style="-fx-background-color: #1a1a2e;">
+
+    <!-- TOP: Title bar -->
+    <top>
+        <HBox style="-fx-background-color: #16213e; -fx-padding: 15;" alignment="CENTER_LEFT" spacing="20">
+            <Label text="🛒 POINT OF SALE"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+            <Label fx:id="cashierLabel" text="Cashier: "
+                   style="-fx-text-fill: #aaaaaa; -fx-font-size: 13px;"/>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <Button text="Logout" onAction="#handleLogout"
+                    style="-fx-background-color: #e94560; -fx-text-fill: white;
+                           -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 15;
+                           -fx-background-radius: 5;"/>
+        </HBox>
+    </top>
+
+    <!-- CENTER: Left = input, Right = cart -->
+    <center>
+        <HBox spacing="15" style="-fx-padding: 15;">
+
+            <!-- LEFT: Product search and add -->
+            <VBox spacing="12" prefWidth="350"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="Add Item to Cart"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <Label text="Product ID" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="productIdField" promptText="e.g. P001"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                                  -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Label text="Quantity" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="quantityField" promptText="e.g. 2"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                                  -fx-padding: 8; -fx-background-radius: 5;"/>
+
+                <Button text="Add to Cart" onAction="#handleAddToCart"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                               -fx-font-weight: bold; -fx-padding: 10;
+                               -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Label fx:id="messageLabel" text="" wrapText="true"
+                       style="-fx-text-fill: #ff6b6b; -fx-font-size: 12px;"/>
+
+                <Separator/>
+
+                <!-- Product list for reference -->
+                <Label text="Available Products"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+                <ListView fx:id="productListView" prefHeight="220"
+                          style="-fx-background-color: #0f3460; -fx-control-inner-background: #0f3460;
+                                 -fx-text-fill: white;"/>
+            </VBox>
+
+            <!-- RIGHT: Cart and checkout -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="Current Cart"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <ListView fx:id="cartListView" VBox.vgrow="ALWAYS"
+                          style="-fx-background-color: #0f3460; -fx-control-inner-background: #0f3460;
+                                 -fx-text-fill: white;"/>
+
+                <HBox alignment="CENTER_RIGHT" spacing="10">
+                    <Label text="TOTAL:" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+                    <Label fx:id="totalLabel" text="MWK 0.00"
+                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #4ecca3;"/>
+                </HBox>
+
+                <Label text="Amount Paid (MWK)" style="-fx-text-fill: #aaaaaa;"/>
+                <TextField fx:id="amountPaidField" promptText="Enter amount paid"
+                           style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                                  -fx-padding: 8; -fx-background-radius: 5; -fx-font-size: 14px;"/>
+
+                <HBox spacing="10">
+                    <Button text="Clear Cart" onAction="#handleClearCart"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                            style="-fx-background-color: #555; -fx-text-fill: white;
+                                   -fx-padding: 12; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    <Button text="CHECKOUT" onAction="#handleCheckout"
+                            HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                            style="-fx-background-color: #e94560; -fx-text-fill: white;
+                                   -fx-font-weight: bold; -fx-font-size: 15px;
+                                   -fx-padding: 12; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <Label fx:id="checkoutMessageLabel" text="" wrapText="true"
+                       style="-fx-text-fill: #4ecca3; -fx-font-size: 13px;"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

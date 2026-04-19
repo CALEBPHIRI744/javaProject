@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.supermarket.controller.ReportsController"
+            style="-fx-background-color: #1a1a2e;">
+
+    <!-- TOP -->
+    <top>
+        <HBox style="-fx-background-color: #16213e; -fx-padding: 15;" alignment="CENTER_LEFT" spacing="20">
+            <Label text="📊 REPORTS"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <Button text="← Back to Dashboard" onAction="#handleBack"
+                    style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                           -fx-cursor: hand; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="15" style="-fx-padding: 15;">
+
+            <!-- LEFT: Transactions -->
+            <VBox spacing="10" HBox.hgrow="ALWAYS"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="Transaction History"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <ListView fx:id="transactionListView" VBox.vgrow="ALWAYS"
+                          style="-fx-background-color: #0f3460; -fx-control-inner-background: #0f3460;
+                                 -fx-text-fill: white;"/>
+            </VBox>
+
+            <!-- RIGHT: Low stock alerts -->
+            <VBox spacing="10" prefWidth="350"
+                  style="-fx-background-color: #16213e; -fx-padding: 20; -fx-background-radius: 8;">
+
+                <Label text="⚠ Low Stock Alerts"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
+
+                <ListView fx:id="alertsListView" VBox.vgrow="ALWAYS"
+                          style="-fx-background-color: #0f3460; -fx-control-inner-background: #0f3460;
+                                 -fx-text-fill: #ff6b6b;"/>
+
+                <Button text="Refresh" onAction="#handleRefresh"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #0f3460; -fx-text-fill: white;
+                               -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

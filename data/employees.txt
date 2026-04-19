@@ -1,0 +1,2 @@
+manager,manager123,MANAGER
+cashier,cashier123,CASHIER
