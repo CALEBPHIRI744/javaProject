@@ -3,35 +3,22 @@ package com.supermarket.threads;
 import com.supermarket.model.Product;
 import com.supermarket.service.InventoryService;
 import com.supermarket.util.FileHandler;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * THREADING: Runs in the background the whole time the app is open.
- * Every 30 seconds it checks if any product has low stock.
- * If it finds one, it writes a warning to alerts.txt.
- *
- * WHY A THREAD?
- * We do not want the cashier to have to manually check stock.
- * This thread does it automatically in the background without
- * interrupting the cashier who is busy serving customers.
- *
- * CONCURRENCY NOTE:
- * This thread reads stock levels at the same time the main thread
- * might be updating them after a sale. We use "synchronized" in
- * InventoryService.saveToFile() to prevent conflicts.
- */
+// THREADING: Runs in the background the whole time the app is open and brings a pop message when stock is low
+ // Every 30 seconds it checks if any product has low stock.
+
 public class StockMonitorThread implements Runnable {
 
     private InventoryService inventoryService;
-    private String alertsFile;
-    private int lowStockThreshold;
-
-    // This flag controls whether the thread keeps running
-    // Set it to false to stop the thread cleanly
-    private boolean running;
+    private String           alertsFile;
+    private int              lowStockThreshold;
+    private boolean          running;
 
     public StockMonitorThread(InventoryService inventoryService,
                               String alertsFile, int lowStockThreshold) {
@@ -49,11 +36,10 @@ public class StockMonitorThread implements Runnable {
             checkLowStock();
 
             try {
-                // THREADING: Sleep for 30 seconds before checking again
-                // This lets other threads (like the main UI) run freely
+                // THREADING: Sleep 30 seconds — lets other threads run freely
                 Thread.sleep(30000);
             } catch (InterruptedException e) {
-                System.out.println("[StockMonitor] Thread interrupted. Stopping.");
+                System.out.println("[StockMonitor] Stopped.");
                 running = false;
             }
         }
@@ -67,20 +53,41 @@ public class StockMonitorThread implements Runnable {
             String timestamp = LocalDateTime.now()
                     .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-            for (Product product : lowStockProducts) {
-                String alert = "[" + timestamp + "] LOW STOCK WARNING: "
-                        + product.getName() + " (ID: " + product.getId()
-                        + ") only has " + product.getStock() + " units left!";
+            // Build the alert message listing all low stock products
+            StringBuilder message = new StringBuilder(
+                    "The following products are running low:\n\n");
 
-                System.out.println("[StockMonitor] " + alert);
-                FileHandler.appendLine(alertsFile, alert);
+            for (Product product : lowStockProducts) {
+                String alertLine = "[" + timestamp + "] LOW STOCK: "
+                        + product.getName() + " (ID: " + product.getId()
+                        + ") — only " + product.getStock() + " left!";
+
+
+                FileHandler.appendLine(alertsFile, alertLine);
+
+
+                message.append("• ").append(product.getName())
+                       .append(" [").append(product.getId()).append("]")
+                       .append(" — ").append(product.getStock()).append(" units left\n");
             }
+            final String popupMessage = message.toString();
+            Platform.runLater(() -> showLowStockAlert(popupMessage));
+
         } else {
             System.out.println("[StockMonitor] All stock levels are okay.");
         }
     }
 
-    // Call this to stop the thread cleanly when app closes
+
+     // Shows a JavaFX warning popup on screen by running the main thead
+    private void showLowStockAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("⚠ Low Stock Alert");
+        alert.setHeaderText("Stock Monitor has detected low stock!");
+        alert.setContentText(message);
+        alert.show();
+    }
+
     public void stop() {
         running = false;
     }

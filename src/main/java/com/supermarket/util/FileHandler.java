@@ -4,17 +4,15 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * FILE HANDLING: This class handles ALL file reading and writing.
- * Every other class that needs to read or write a file calls this class.
- * This keeps file logic in ONE place - easy to find and fix.
- */
-public class FileHandler {
+//handles ALL file reading and writing.
 
-    /**
-     * Reads all lines from a file and returns them as a list of Strings.
-     * Skips blank lines automatically.
-     */
+public class FileHandler {
+    public static String[] splitLine(String line) {
+        String[] parts = line.trim().split(",");
+        return parts;
+    }
+
+    //reading from the file
     public static List<String> readLines(String filePath) {
         List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
@@ -25,36 +23,39 @@ public class FileHandler {
                 }
             }
         } catch (IOException e) {
-            System.out.println("Error reading file: " + filePath + " -> " + e.getMessage());
+            System.out.println("Error reading file: " + filePath
+                    + " → " + e.getMessage());
         }
         return lines;
     }
 
-    /**
-     * Writes a list of lines to a file, completely replacing old content.
-     * Used when saving the full inventory after a change.
-     */
+
+     //Writes a list of lines to a file, replacing all old content.
+
     public static void writeLines(String filePath, List<String> lines) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, false))) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(filePath, false))) {
             for (String line : lines) {
                 writer.write(line);
                 writer.newLine();
             }
         } catch (IOException e) {
-            System.out.println("Error writing file: " + filePath + " -> " + e.getMessage());
+            System.out.println("Error writing file: " + filePath
+                    + " → " + e.getMessage());
         }
     }
 
-    /**
-     * Appends a single line to a file without erasing existing content.
-     * Used for adding receipts and transaction records.
-     */
+
+     // Appends a single line to a file without erasing existing content.
+
     public static void appendLine(String filePath, String line) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, true))) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(filePath, true))) {
             writer.write(line);
             writer.newLine();
         } catch (IOException e) {
-            System.out.println("Error appending to file: " + filePath + " -> " + e.getMessage());
+            System.out.println("Error appending to file: " + filePath
+                    + " → " + e.getMessage());
         }
     }
 }

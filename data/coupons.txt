@@ -1,0 +1,4 @@
+SAVE10,10.0,true
+SAVE20,20.0,true
+HALFOFF,50.0,true
+EXPIRED,15.0,false

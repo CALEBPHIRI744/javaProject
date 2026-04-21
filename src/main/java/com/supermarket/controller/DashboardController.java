@@ -10,10 +10,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
-/**
- * Controls the Manager Dashboard screen.
- * Shows a summary and gives the manager access to Inventory and Reports.
- */
+ // Shows a summary and gives the manager access to Inventory and Reports.
+
 public class DashboardController {
 
     @FXML private Label managerLabel;

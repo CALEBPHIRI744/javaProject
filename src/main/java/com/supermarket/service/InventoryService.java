@@ -9,43 +9,33 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Manages all products in the inventory.
- * Loads from inventory.txt on startup and saves back after every change.
- *
- * inventory.txt format:
- *   P001,Bread,2.50,50,PERISHABLE
- *   P004,Sugar,5.00,100,NON_PERISHABLE
- */
+//Manages all products in the inventory by loading froom inventory file which inventory.txt
 public class InventoryService {
 
     private String inventoryFile;
-
-    // COLLECTIONS: All products are kept in this list while the app runs
     private List<Product> products;
 
     public InventoryService(String inventoryFile) {
         this.inventoryFile = inventoryFile;
-        this.products = new ArrayList<>();
+        this.products      = new ArrayList<>();
         loadFromFile();
     }
 
-    // ---- FILE HANDLING: Load products from file into the list ----
+    // Load products from file into the list on startup
     private void loadFromFile() {
         List<String> lines = FileHandler.readLines(inventoryFile);
         products.clear();
 
         for (String line : lines) {
-            String[] parts = line.split(",");
+            String[] parts = FileHandler.splitLine(line); // ARRAYS: splitLine returns a raw String[]
             if (parts.length == 5) {
                 String id       = parts[0].trim();
                 String name     = parts[1].trim();
                 double price    = Double.parseDouble(parts[2].trim());
-                int stock       = Integer.parseInt(parts[3].trim());
+                int    stock    = Integer.parseInt(parts[3].trim());
                 String category = parts[4].trim();
 
-                // POLYMORPHISM: We create either Perishable or NonPerishable
-                // but store it as a Product reference
+                // POLYMORPHISM: store as Product but create correct subtype
                 if (category.equals("PERISHABLE")) {
                     products.add(new Perishable(id, name, price, stock));
                 } else {
@@ -55,72 +45,99 @@ public class InventoryService {
         }
     }
 
-    // ---- FILE HANDLING: Save all products back to file ----
+    // Save all products back to file
     public synchronized void saveToFile() {
-        // LAMBDA: convert each product to its file string format
         List<String> lines = products.stream()
                 .map(Product::toFileString)
                 .collect(Collectors.toList());
         FileHandler.writeLines(inventoryFile, lines);
     }
 
-    // Find a product by its ID. Returns null if not found.
+    // Find a product by ID - returns null if not found
     public Product findById(String id) {
-        // LAMBDA + STREAMS: search through the list
         return products.stream()
                 .filter(p -> p.getId().equalsIgnoreCase(id))
                 .findFirst()
                 .orElse(null);
     }
+//searching for a product while ignoring case sensitivity
+    public Product findByName(String name) {
+        return products.stream()
+                .filter(p -> p.getName().equalsIgnoreCase(name.trim()))
+                .findFirst()
+                .orElse(null);
+    }
 
-    // Search products by name (partial match, case-insensitive)
+    // Search products by partial name match
     public List<Product> searchByName(String name) {
-        // LAMBDA + STREAMS: filter products whose name contains the search text
         return products.stream()
                 .filter(p -> p.getName().toLowerCase().contains(name.toLowerCase()))
                 .collect(Collectors.toList());
     }
 
-    // Add a brand new product
+    // Add a new product
     public void addProduct(Product product) {
         products.add(product);
         saveToFile();
     }
 
-    // Update an existing product's details
-    public void updateProduct(String id, String newName, double newPrice, int newStock) {
+
+   //Add stock quantity to an existing product
+
+    public void addStockToExisting(String id, int extraStock) {
         Product product = findById(id);
         if (product != null) {
-            product.setName(newName);
-            product.setPrice(newPrice);
-            product.setStock(newStock);
+            product.setStock(product.getStock() + extraStock);
             saveToFile();
         }
     }
 
-    // Delete a product by ID
+    //updating a product
+    public void updateProduct(String id, String newName, double newPrice,
+                              int newStock, String newCategory) {
+        // Find the index of the product in the list
+        for (int i = 0; i < products.size(); i++) {
+            if (products.get(i).getId().equalsIgnoreCase(id)) {
+                Product updated;
+                if (newCategory.equals("PERISHABLE")) {
+                    updated = new Perishable(id, newName, newPrice, newStock);
+                } else {
+                    updated = new NonPerishable(id, newName, newPrice, newStock);
+                }
+
+                // Replace the old one at the same position
+                products.set(i, updated);
+                saveToFile();
+                return;
+            }
+        }
+    }
+
+    // Deleting a product using an id
     public void deleteProduct(String id) {
         products.removeIf(p -> p.getId().equalsIgnoreCase(id));
         saveToFile();
     }
 
-    // Get products that have low stock (below the given threshold)
+    // Get products with stock below the given threshold
     public List<Product> getLowStockProducts(int threshold) {
-        // LAMBDA: filter only products with stock below threshold
         return products.stream()
                 .filter(p -> p.getStock() < threshold)
                 .collect(Collectors.toList());
     }
 
-    // Return all products
-    public List<Product> getAllProducts() {
-        return products;
-    }
+    public List<Product> getAllProducts() { return products; }
 
-    // Generate the next product ID automatically e.g. P009
+    // Auto-generate next product ID e.g. P009
     public String generateNextId() {
         int maxId = products.stream()
-                .mapToInt(p -> Integer.parseInt(p.getId().replace("P", "")))
+                .mapToInt(p -> {
+                    try {
+                        return Integer.parseInt(p.getId().replace("P", ""));
+                    } catch (NumberFormatException e) {
+                        return 0;
+                    }
+                })
                 .max()
                 .orElse(0);
         return String.format("P%03d", maxId + 1);

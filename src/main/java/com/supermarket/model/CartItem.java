@@ -11,7 +11,6 @@ public class CartItem {
         this.quantity = quantity;
     }
 
-    // Total cost for this line: price x quantity
     public double getSubtotal() {
         return product.getPrice() * quantity;
     }

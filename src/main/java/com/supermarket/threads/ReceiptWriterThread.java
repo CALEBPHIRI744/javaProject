@@ -3,17 +3,8 @@ package com.supermarket.threads;
 import com.supermarket.model.Transaction;
 import com.supermarket.util.FileHandler;
 
-/**
- * THREADING: Writes the receipt to a file in the background.
- *
- * WHY A THREAD?
- * Writing to a file can take a moment. If we do it on the main thread,
- * the POS screen freezes and the cashier cannot do anything.
- * By running it in a separate thread, the screen stays responsive
- * while the file is being written behind the scenes.
- *
- * Implements Runnable - the standard Java way to define a thread task.
- */
+//Threading Writes the receipt to a file in the background.
+
 public class ReceiptWriterThread implements Runnable {
 
     private String receiptsFile;
@@ -24,10 +15,7 @@ public class ReceiptWriterThread implements Runnable {
         this.transaction  = transaction;
     }
 
-    /**
-     * This method runs in the background thread.
-     * It appends the full receipt text to the receipts file.
-     */
+    //appending the full receipt text to the receipts file
     @Override
     public void run() {
         System.out.println("[ReceiptWriter] Writing receipt for "

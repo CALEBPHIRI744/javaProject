@@ -47,10 +47,8 @@ public class Cart {
         }
     }
 
-    /**
-     * Represents products that do not expire e.g. Sugar, Salt, Soap.
-     * INHERITANCE: NonPerishable gets all fields and methods from Product.
-     */
+
+
     public static class NonPerishable extends Product {
 
         public NonPerishable(String id, String name, double price, int stock) {

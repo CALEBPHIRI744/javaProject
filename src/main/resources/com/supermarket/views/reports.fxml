@@ -10,7 +10,7 @@
     <!-- TOP -->
     <top>
         <HBox style="-fx-background-color: #16213e; -fx-padding: 15;" alignment="CENTER_LEFT" spacing="20">
-            <Label text="📊 REPORTS"
+            <Label text="REPORTS"
                    style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #e0e0e0;"/>
             <HBox HBox.hgrow="ALWAYS"/>
             <Button text="← Back to Dashboard" onAction="#handleBack"

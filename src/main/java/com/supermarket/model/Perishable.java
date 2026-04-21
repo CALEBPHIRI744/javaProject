@@ -1,16 +1,11 @@
 package com.supermarket.model;
-
- // Represents products that can expire e.g. Bread, Milk, Meat.
- //INHERITANCE: Perishable gets all fields and methods from Product
-
-
 public class Perishable extends Product {
 
     public Perishable(String id, String name, double price, int stock) {
         super(id, name, price, stock);
     }
 
-    // POLYMORPHISM: This is our version of getCategory()
+
     @Override
     public String getCategory() {
         return "PERISHABLE";

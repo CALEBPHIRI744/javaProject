@@ -4,6 +4,7 @@ import com.supermarket.exception.InsufficientStockException;
 import com.supermarket.exception.InvalidPaymentException;
 import com.supermarket.exception.ProductNotFoundException;
 import com.supermarket.model.CartItem;
+import com.supermarket.model.Coupon;
 import com.supermarket.model.Employee;
 import com.supermarket.model.Transaction;
 import com.supermarket.service.InventoryService;
@@ -11,23 +12,24 @@ import com.supermarket.service.POSService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-/**
- * Controls the POS (Point of Sale) screen.
- * The cashier uses this to add products to the cart and process payment.
- */
+ // Controls the POS screen by handling the adding items, applying coupons, checkout, and receipt preview
 public class POSController {
 
     @FXML private Label    cashierLabel;
     @FXML private TextField productIdField;
     @FXML private TextField quantityField;
     @FXML private Label    messageLabel;
+    @FXML private TextField couponField;
+    @FXML private Label    couponMessageLabel;
     @FXML private ListView<String> productListView;
     @FXML private ListView<String> cartListView;
+    @FXML private Label    subtotalLabel;
+    @FXML private Label    discountLabel;
     @FXML private Label    totalLabel;
     @FXML private TextField amountPaidField;
     @FXML private Label    checkoutMessageLabel;
@@ -36,7 +38,6 @@ public class POSController {
     private POSService       posService;
     private InventoryService inventoryService;
 
-    // Called by LoginController after the FXML loads
     public void initialize(Employee employee, POSService posService,
                            InventoryService inventoryService) {
         this.employee         = employee;
@@ -47,103 +48,167 @@ public class POSController {
         loadProductList();
     }
 
-    // Show all available products in the left list for the cashier to reference
     private void loadProductList() {
         productListView.getItems().clear();
-        // LAMBDA: convert each product to string and add to list
-        inventoryService.getAllProducts().forEach(p -> productListView.getItems().add(p.toString()));
+        // LAMBDA: convert each product to its display string
+        inventoryService.getAllProducts()
+                .forEach(p -> productListView.getItems().add(p.toString()));
     }
 
     @FXML
     private void handleAddToCart() {
-        String productId = productIdField.getText().trim();
+        String productId   = productIdField.getText().trim();
         String quantityText = quantityField.getText().trim();
 
         if (productId.isEmpty() || quantityText.isEmpty()) {
-            messageLabel.setText("Please enter a Product ID and Quantity.");
-            return;
-        }
-
-        // EXCEPTION HANDLING: Wrap in try-catch for our custom exceptions
-        try {
-            int quantity = Integer.parseInt(quantityText);
-            if (quantity <= 0) {
-                messageLabel.setText("Quantity must be greater than 0.");
-                return;
-            }
-
-            posService.addToCart(productId, quantity);
-            messageLabel.setStyle("-fx-text-fill: #4ecca3;");
-            messageLabel.setText("Item added to cart.");
-
-            // Clear input fields
-            productIdField.clear();
-            quantityField.clear();
-
-            // Refresh the cart display
-            refreshCart();
-
-        } catch (NumberFormatException e) {
-            messageLabel.setText("Quantity must be a whole number.");
-        } catch (ProductNotFoundException e) {
-            // Our custom exception: product ID does not exist
-            messageLabel.setText(e.getMessage());
-        } catch (InsufficientStockException e) {
-            // Our custom exception: not enough stock
-            messageLabel.setText(e.getMessage());
-        }
-    }
-
-    // Update the cart list view and total label
-    private void refreshCart() {
-        cartListView.getItems().clear();
-        for (CartItem item : posService.getCart().getItems()) {
-            cartListView.getItems().add(item.toString());
-        }
-        totalLabel.setText(String.format("MWK %.2f", posService.getTotal()));
-    }
-
-    @FXML
-    private void handleCheckout() {
-        if (posService.getCart().isEmpty()) {
-            checkoutMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            checkoutMessageLabel.setText("Cart is empty. Add items before checkout.");
-            return;
-        }
-
-        String amountText = amountPaidField.getText().trim();
-        if (amountText.isEmpty()) {
-            checkoutMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            checkoutMessageLabel.setText("Please enter the amount paid by the customer.");
+            setMessage(messageLabel, "Please enter a Product ID and Quantity.", false);
             return;
         }
 
         // EXCEPTION HANDLING
         try {
-            double amountPaid = Double.parseDouble(amountText);
+            int quantity = Integer.parseInt(quantityText);
+            if (quantity <= 0) {
+                setMessage(messageLabel, "Quantity must be greater than 0.", false);
+                return;
+            }
 
-            // This may throw InvalidPaymentException
-            Transaction transaction = posService.checkout(amountPaid, employee.getUsername());
-
-            // Show change to cashier
-            checkoutMessageLabel.setStyle("-fx-text-fill: #4ecca3;");
-            checkoutMessageLabel.setText(
-                    "Sale complete! Change: MWK " + String.format("%.2f", transaction.getChange())
-                    + "  |  Receipt is being saved...");
-
-            // Clear all fields for next customer
-            amountPaidField.clear();
+            posService.addToCart(productId, quantity);
+            setMessage(messageLabel, "Item added successfully.", true);
+            productIdField.clear();
+            quantityField.clear();
             refreshCart();
-            loadProductList(); // refresh stock numbers
 
         } catch (NumberFormatException e) {
-            checkoutMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            checkoutMessageLabel.setText("Amount paid must be a number.");
-        } catch (InvalidPaymentException e) {
-            // Our custom exception: amount paid is less than total
-            checkoutMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            checkoutMessageLabel.setText(e.getMessage());
+            setMessage(messageLabel, "Quantity must be a whole number.", false);
+        } catch (ProductNotFoundException e) {
+            setMessage(messageLabel, e.getMessage(), false);
+        } catch (InsufficientStockException e) {
+            setMessage(messageLabel, e.getMessage(), false);
         }
+    }
+
+    // couon handling to allow a reated discount to te product to be apllied
+
+    @FXML
+    private void handleApplyCoupon() {
+        String code = couponField.getText().trim();
+        if (code.isEmpty()) {
+            setMessage(couponMessageLabel, "Please enter a coupon code.", false);
+            return;
+        }
+
+        Coupon coupon = posService.applyCoupon(code);
+        if (coupon != null) {
+            setMessage(couponMessageLabel,
+                    "✓ Coupon applied! " + coupon.getDiscountPercent() + "% off.", true);
+        } else {
+            setMessage(couponMessageLabel,
+                    "Invalid or expired coupon code.", false);
+        }
+        couponField.clear();
+        refreshCart();
+    }
+
+    @FXML
+    private void handleRemoveCoupon() {
+        posService.removeCoupon();
+        setMessage(couponMessageLabel, "Coupon removed.", false);
+        refreshCart();
+    }
+
+    // cat refreshing
+
+    private void refreshCart() {
+        cartListView.getItems().clear();
+        for (CartItem item : posService.getCart().getItems()) {
+            cartListView.getItems().add(item.toString());
+        }
+
+        double subtotal  = posService.getTotal();
+        double discount  = posService.getDiscountAmount();
+        double finalTotal = posService.getFinalTotal();
+
+        subtotalLabel.setText(String.format("MWK %.2f", subtotal));
+        discountLabel.setText(String.format("- MWK %.2f", discount));
+        totalLabel.setText(String.format("MWK %.2f", finalTotal));
+    }
+
+    // check out method
+
+    @FXML
+    private void handleCheckout() {
+        if (posService.getCart().isEmpty()) {
+            setMessage(checkoutMessageLabel,
+                    "Cart is empty. Add items before checkout.", false);
+            return;
+        }
+        String amountText = amountPaidField.getText().trim();
+        if (amountText.isEmpty()) {
+            setMessage(checkoutMessageLabel,
+                    "Please enter the amount paid by the customer.", false);
+            return;
+        }
+
+        // exception handling
+        try {
+            double amountPaid = Double.parseDouble(amountText);
+
+            Transaction transaction =
+                    posService.checkout(amountPaid, employee.getUsername());
+
+            // Show receipt preview popup BEFORE clearing screen
+            showReceiptPreview(transaction);
+
+            setMessage(checkoutMessageLabel,
+                    "✓ Sale complete! Change: MWK "
+                    + String.format("%.2f", transaction.getChange())
+                    + "  |  Receipt saved in background.", true);
+
+            amountPaidField.clear();
+            couponMessageLabel.setText("");
+            refreshCart();
+            loadProductList();
+
+        } catch (NumberFormatException e) {
+            setMessage(checkoutMessageLabel, "Amount paid must be a number.", false);
+        } catch (InvalidPaymentException e) {
+            setMessage(checkoutMessageLabel, e.getMessage(), false);
+        }
+    }
+
+    //Shows a popup window with the full receipt text.
+
+    private void showReceiptPreview(Transaction transaction) {
+        Stage receiptStage = new Stage();
+        receiptStage.setTitle("Receipt - " + transaction.getTransactionId());
+        receiptStage.initModality(Modality.APPLICATION_MODAL);
+
+        TextArea receiptArea = new TextArea(transaction.generateReceiptText());
+        receiptArea.setEditable(false);
+        receiptArea.setStyle(
+                "-fx-font-family: 'Courier New'; -fx-font-size: 13px;"
+                + "-fx-control-inner-background: #1a1a2e; -fx-text-fill: #e0e0e0;"
+                + "-fx-background-color: #1a1a2e;");
+        receiptArea.setPrefSize(420, 420);
+
+        Label threadNote = new Label(
+                "✓ Receipt is being saved to file by ReceiptWriterThread (background thread)");
+        threadNote.setStyle("-fx-text-fill: #4ecca3; -fx-font-size: 11px;"
+                + "-fx-padding: 6; -fx-wrap-text: true;");
+
+        Button closeBtn = new Button("Close");
+        closeBtn.setStyle("-fx-background-color: #e94560; -fx-text-fill: white;"
+                + "-fx-font-weight: bold; -fx-padding: 8 30; -fx-cursor: hand;"
+                + "-fx-background-radius: 5;");
+        closeBtn.setOnAction(e -> receiptStage.close());
+
+        VBox layout = new VBox(10, receiptArea, threadNote, closeBtn);
+        layout.setStyle("-fx-background-color: #1a1a2e; -fx-padding: 15;"
+                + "-fx-alignment: center;");
+
+        receiptStage.setScene(new Scene(layout));
+        receiptStage.show();
     }
 
     @FXML
@@ -152,6 +217,7 @@ public class POSController {
         refreshCart();
         messageLabel.setText("");
         checkoutMessageLabel.setText("");
+        couponMessageLabel.setText("");
     }
 
     @FXML
@@ -166,5 +232,13 @@ public class POSController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    // Helper to set label text and colour (green = success, red = error)
+    private void setMessage(Label label, String text, boolean success) {
+        label.setText(text);
+        label.setStyle(success
+                ? "-fx-text-fill: #4ecca3; -fx-font-size: 12px;"
+                : "-fx-text-fill: #ff6b6b; -fx-font-size: 12px;");
     }
 }

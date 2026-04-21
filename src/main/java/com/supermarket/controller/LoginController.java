@@ -3,6 +3,7 @@ package com.supermarket.controller;
 import com.supermarket.model.Cashier;
 import com.supermarket.model.Employee;
 import com.supermarket.service.AuthService;
+import com.supermarket.service.CouponService;
 import com.supermarket.service.InventoryService;
 import com.supermarket.service.POSService;
 import com.supermarket.threads.StockMonitorThread;
@@ -14,23 +15,19 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
-/**
- * Controls the Login screen.
- * When the user clicks LOGIN, it checks the credentials via AuthService.
- * If successful, it opens the correct screen based on the role.
- */
+//controlling login by validating the users woth what is available in the database
 public class LoginController {
 
     @FXML private TextField     usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label         errorLabel;
 
-    // File paths — adjust these to match where your data folder is
-    private static final String EMPLOYEES_FILE   = "data/employees.txt";
-    private static final String INVENTORY_FILE   = "data/inventory.txt";
+    private static final String EMPLOYEES_FILE    = "data/employees.txt";
+    private static final String INVENTORY_FILE    = "data/inventory.txt";
     private static final String TRANSACTIONS_FILE = "data/transactions.txt";
-    private static final String RECEIPTS_FILE    = "data/receipts.txt";
-    private static final String ALERTS_FILE      = "data/alerts.txt";
+    private static final String RECEIPTS_FILE     = "data/receipts.txt";
+    private static final String ALERTS_FILE       = "data/alerts.txt";
+    private static final String COUPONS_FILE      = "data/coupons.txt";
 
     private AuthService authService = new AuthService(EMPLOYEES_FILE);
 
@@ -44,7 +41,6 @@ public class LoginController {
             return;
         }
 
-        // POLYMORPHISM: login() returns an Employee which could be Cashier or Manager
         Employee employee = authService.login(username, password);
 
         if (employee == null) {
@@ -52,20 +48,22 @@ public class LoginController {
             return;
         }
 
-        // Login successful — print the welcome message (polymorphism in action)
         System.out.println(employee.getWelcomeMessage());
 
-        // Shared services created once and passed to controllers
+        // Create shared services passed to all controllers
         InventoryService inventoryService = new InventoryService(INVENTORY_FILE);
-        POSService posService = new POSService(inventoryService, TRANSACTIONS_FILE, RECEIPTS_FILE);
+        CouponService    couponService    = new CouponService(COUPONS_FILE);
+        POSService       posService       = new POSService(
+                inventoryService, couponService, TRANSACTIONS_FILE, RECEIPTS_FILE);
 
-        // Start the background stock monitor thread
-        StockMonitorThread monitor = new StockMonitorThread(inventoryService, ALERTS_FILE, 10);
+        // Start background stock monitor thread
+        StockMonitorThread monitor = new StockMonitorThread(
+                inventoryService, ALERTS_FILE, 10);
         Thread monitorThread = new Thread(monitor);
-        monitorThread.setDaemon(true); // stops when app closes
+        monitorThread.setDaemon(true);
         monitorThread.start();
 
-        // POLYMORPHISM: Check the actual type to decide which screen to open
+        // Route to correct screen based on role
         if (employee instanceof Cashier) {
             openPOSScreen(employee, posService, inventoryService);
         } else {
@@ -78,7 +76,7 @@ public class LoginController {
         try {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/com/supermarket/views/pos.fxml"));
-            Scene scene = new Scene(loader.load(), 900, 600);
+            Scene scene = new Scene(loader.load(), 950, 650);
 
             POSController controller = loader.getController();
             controller.initialize(employee, posService, inventoryService);

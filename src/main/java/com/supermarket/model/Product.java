@@ -2,9 +2,7 @@ package com.supermarket.model;
 
 
  //Abstract base class for all products in the supermarket.
- //ABSTRACTION: We define the common structure here but force
- //each subclass to implement getCategory() in their own way.
- //ENCAPSULATION: All fields are private, accessed via getters/setters.
+
 public abstract class Product {
 
     private String id;
@@ -12,7 +10,6 @@ public abstract class Product {
     private double price;
     private int stock;
 
-    // Constructor
     public Product(String id, String name, double price, int stock) {
         this.id = id;
         this.name = name;
@@ -20,7 +17,6 @@ public abstract class Product {
         this.stock = stock;
     }
 
-    // abstraction
     public abstract String getCategory();
 
 
@@ -29,7 +25,7 @@ public abstract class Product {
     public double getPrice() { return price; }
     public int getStock()    { return stock; }
 
-    // --- Setters ---
+
     public void setName(String name)   { this.name = name; }
     public void setPrice(double price) { this.price = price; }
     public void setStock(int stock)    { this.stock = stock; }
@@ -39,12 +35,10 @@ public abstract class Product {
         this.stock -= quantity;
     }
 
-    // Used when saving product to file: "P001,Bread,2.50,50,PERISHABLE"
     public String toFileString() {
         return id + "," + name + "," + price + "," + stock + "," + getCategory();
     }
 
-    // Used when displaying product in UI
     @Override
     public String toString() {
         return "[" + id + "] " + name + " - MWK " + price + " (Stock: " + stock + ")";

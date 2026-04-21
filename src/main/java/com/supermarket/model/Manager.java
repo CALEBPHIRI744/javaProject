@@ -8,7 +8,7 @@ public class Manager extends Employee {
         super(username, password, "MANAGER");
     }
 
-    // POLYMORPHISM: Manager's own version of getWelcomeMessage()
+    // specifying the  getWelcome Message for a manager
     @Override
     public String getWelcomeMessage() {
         return "Welcome, Manager " + getUsername() + "! You have full access.";

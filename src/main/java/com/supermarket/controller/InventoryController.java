@@ -12,26 +12,24 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
-/**
- * Controls the Inventory Management screen.
- * The manager can add, edit, and delete products here.
- */
+ // Controls the Inventory Management screen alowing the manager can add, edit, and delete products here.
+
 public class InventoryController {
 
-    @FXML private TableView<Product>            productTable;
-    @FXML private TableColumn<Product, String>  idColumn;
-    @FXML private TableColumn<Product, String>  nameColumn;
-    @FXML private TableColumn<Product, String>  priceColumn;
-    @FXML private TableColumn<Product, String>  stockColumn;
-    @FXML private TableColumn<Product, String>  categoryColumn;
+    @FXML private TableView<Product>           productTable;
+    @FXML private TableColumn<Product, String> idColumn;
+    @FXML private TableColumn<Product, String> nameColumn;
+    @FXML private TableColumn<Product, String> priceColumn;
+    @FXML private TableColumn<Product, String> stockColumn;
+    @FXML private TableColumn<Product, String> categoryColumn;
 
-    @FXML private TextField idField;
-    @FXML private TextField nameField;
-    @FXML private TextField priceField;
-    @FXML private TextField stockField;
+    @FXML private TextField        idField;
+    @FXML private TextField        nameField;
+    @FXML private TextField        priceField;
+    @FXML private TextField        stockField;
     @FXML private ComboBox<String> categoryCombo;
-    @FXML private Label formMessageLabel;
-    @FXML private Label statusLabel;
+    @FXML private Label            formMessageLabel;
+    @FXML private Label            statusLabel;
 
     private InventoryService inventoryService;
     private Employee         employee;
@@ -48,11 +46,10 @@ public class InventoryController {
         this.transactionsFile = transactionsFile;
         this.alertsFile       = alertsFile;
 
-        // Populate category dropdown
         categoryCombo.getItems().addAll("PERISHABLE", "NON_PERISHABLE");
         categoryCombo.setValue("PERISHABLE");
 
-        // Set up table columns using LAMBDA
+        // LAMBDA: set up each table column to read the right product field
         idColumn.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getId()));
         nameColumn.setCellValueFactory(data ->
@@ -64,7 +61,7 @@ public class InventoryController {
         categoryColumn.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getCategory()));
 
-        // When a row is clicked, fill the form with that product's data
+        // When manager clicks a row, fill the form with that product's data
         productTable.getSelectionModel().selectedItemProperty().addListener(
                 (obs, oldVal, selectedProduct) -> {
                     if (selectedProduct != null) {
@@ -85,66 +82,90 @@ public class InventoryController {
         statusLabel.setText("Total products: " + inventoryService.getAllProducts().size());
     }
 
+    //befoe adding check the product existence
     @FXML
     private void handleAdd() {
         if (!validateForm()) return;
 
-        // Generate a new ID automatically
-        String newId = inventoryService.generateNextId();
         String name  = nameField.getText().trim();
-        double price = Double.parseDouble(priceField.getText().trim());
-        int stock    = Integer.parseInt(stockField.getText().trim());
-        String cat   = categoryCombo.getValue();
+        int    stock = Integer.parseInt(stockField.getText().trim());
+        Product existing = inventoryService.findByName(name);
 
-        // POLYMORPHISM: create the right product type
-        Product product;
-        if (cat.equals("PERISHABLE")) {
-            product = new com.supermarket.model.Perishable(newId, name, price, stock);
+        if (existing != null) {
+            // Product already exists — add stock instead of duplicating
+            inventoryService.addStockToExisting(existing.getId(), stock);
+
+            showMessage("'" + name + "' already exists. Added " + stock
+                            + " units to existing stock. New stock: "
+                            + inventoryService.findById(existing.getId()).getStock(),
+                    true);
         } else {
-            product = new com.supermarket.model.NonPerishable(newId, name, price, stock);
+            // Brand new product shoudl be  created
+            String  newId    = inventoryService.generateNextId();
+            double  price    = Double.parseDouble(priceField.getText().trim());
+            String  category = categoryCombo.getValue();
+
+            Product product;
+            if (category.equals("PERISHABLE")) {
+                product = new com.supermarket.model.Perishable(newId, name, price, stock);
+            } else {
+                product = new com.supermarket.model.NonPerishable(newId, name, price, stock);
+            }
+
+            inventoryService.addProduct(product);
+            showMessage("New product added with ID: " + newId, true);
         }
 
-        inventoryService.addProduct(product);
-        formMessageLabel.setStyle("-fx-text-fill: #4ecca3;");
-        formMessageLabel.setText("Product added with ID: " + newId);
         loadTable();
         handleClear();
     }
 
+    //update product function to make the changes are saved to the file
     @FXML
     private void handleUpdate() {
-        if (idField.getText().trim().isEmpty()) {
-            formMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            formMessageLabel.setText("Select a product from the table to update.");
+        String id = idField.getText().trim();
+
+        if (id.isEmpty()) {
+            showMessage("Please click a product in the table first, then edit and update.", false);
             return;
         }
         if (!validateForm()) return;
 
-        inventoryService.updateProduct(
-                idField.getText().trim(),
-                nameField.getText().trim(),
-                Double.parseDouble(priceField.getText().trim()),
-                Integer.parseInt(stockField.getText().trim())
-        );
+        String name     = nameField.getText().trim();
+        double price    = Double.parseDouble(priceField.getText().trim());
+        int    stock    = Integer.parseInt(stockField.getText().trim());
+        String category = categoryCombo.getValue(); // FIX: was missing before
 
-        formMessageLabel.setStyle("-fx-text-fill: #4ecca3;");
-        formMessageLabel.setText("Product updated successfully.");
+        // Pass all 5 fields including category
+        inventoryService.updateProduct(id, name, price, stock, category);
+
+        showMessage("Product " + id + " updated successfully.", true);
         loadTable();
+        handleClear();
     }
 
     @FXML
     private void handleDelete() {
         Product selected = productTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            formMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            formMessageLabel.setText("Please select a product from the table to delete.");
+            showMessage("Please click a product in the table first, then click Delete.", false);
             return;
         }
-        inventoryService.deleteProduct(selected.getId());
-        formMessageLabel.setStyle("-fx-text-fill: #4ecca3;");
-        formMessageLabel.setText("Product '" + selected.getName() + "' deleted.");
-        loadTable();
-        handleClear();
+
+        // Show confirmation before deleting
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Confirm Delete");
+        confirm.setHeaderText("Delete " + selected.getName() + "?");
+        confirm.setContentText("This will permanently remove the product from inventory.");
+
+        confirm.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                inventoryService.deleteProduct(selected.getId());
+                showMessage("'" + selected.getName() + "' deleted successfully.", true);
+                loadTable();
+                handleClear();
+            }
+        });
     }
 
     @FXML
@@ -158,22 +179,46 @@ public class InventoryController {
         productTable.getSelectionModel().clearSelection();
     }
 
-    // Basic form validation
+    // Validate that all form fields have proper values
     private boolean validateForm() {
         try {
             if (nameField.getText().trim().isEmpty()) {
-                formMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-                formMessageLabel.setText("Product name cannot be empty.");
+                showMessage("Product name cannot be empty.", false);
                 return false;
             }
-            Double.parseDouble(priceField.getText().trim());
-            Integer.parseInt(stockField.getText().trim());
+            if (priceField.getText().trim().isEmpty()) {
+                showMessage("Price cannot be empty.", false);
+                return false;
+            }
+            if (stockField.getText().trim().isEmpty()) {
+                showMessage("Stock cannot be empty.", false);
+                return false;
+            }
+            double price = Double.parseDouble(priceField.getText().trim());
+            int stock    = Integer.parseInt(stockField.getText().trim());
+
+            if (price <= 0) {
+                showMessage("Price must be greater than 0.", false);
+                return false;
+            }
+            if (stock < 0) {
+                showMessage("Stock cannot be negative.", false);
+                return false;
+            }
             return true;
+
         } catch (NumberFormatException e) {
-            formMessageLabel.setStyle("-fx-text-fill: #ff6b6b;");
-            formMessageLabel.setText("Price and Stock must be valid numbers.");
+            showMessage("Price must be a decimal number and Stock must be a whole number.", false);
             return false;
         }
+    }
+
+    // Helper to set message label with green (success) or red (error) colour
+    private void showMessage(String text, boolean success) {
+        formMessageLabel.setText(text);
+        formMessageLabel.setStyle(success
+                ? "-fx-text-fill: #4ecca3; -fx-font-size: 12px;"
+                : "-fx-text-fill: #ff6b6b; -fx-font-size: 12px;");
     }
 
     @FXML

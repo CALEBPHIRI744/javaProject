@@ -5,7 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-// main entry page
+//Homepage
 public class Main extends Application {
 
     @Override
@@ -15,7 +15,7 @@ public class Main extends Application {
                 getClass().getResource("/com/supermarket/views/login.fxml"));
         Scene scene = new Scene(loader.load(), 500, 450);
 
-        primaryStage.setTitle("Supermarket POS - Login");
+        primaryStage.setTitle("Supermarket POS-Login");
         primaryStage.setScene(scene);
         primaryStage.setResizable(true);
         primaryStage.show();
